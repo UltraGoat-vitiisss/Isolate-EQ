@@ -12,6 +12,7 @@
     <Compile Include="../../src/IsolateEQ/Preferences.cs" Link="Preferences.cs"/>
     <Compile Include="../../src/IsolateEQ/LanguageStrings.cs" Link="LanguageStrings.cs"/>
     <Compile Include="../../src/IsolateEQ/ProfileLibrary.cs" Link="ProfileLibrary.cs"/>
+    <Compile Include="../../src/IsolateEQ/ProfileChoice.cs" Link="ProfileChoice.cs"/>
     <Compile Include="../../src/IsolateEQ/ProfileImporter.cs" Link="ProfileImporter.cs"/>
     <Compile Include="../../src/IsolateEQ/PlaybackProvider.cs" Link="PlaybackProvider.cs"/>
     <Compile Include="../../src/IsolateEQ/Dsp.cs" Link="Dsp.cs"/>

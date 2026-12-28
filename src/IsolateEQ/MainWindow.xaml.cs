@@ -34,13 +34,6 @@ public partial class MainWindow : Window
 
     private EqProfile? selectedProfile;
     private bool switchingProfile,profileModal,scanBusy,libraryBlocked;
-    public sealed record ProfileChoice(EqProfile? Profile) : System.ComponentModel.INotifyPropertyChanged
-    {
-        public string Label=>Profile?.ToString()??L.Get("T065");
-        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
-        public void RefreshLanguage()=>PropertyChanged?.Invoke(this,new(nameof(Label)));
-        public override string ToString()=>Label;
-    }
     private LocalizedText routeText=new("Prêt à configurer le routage.","Ready to configure routing.");
     private LocalizedText autoText=new("Sélection manuelle","Manual selection");
     private void SetRouteNotice(string fr,string en){routeText=new(fr,en);RouteNotice.Text=routeText.ToString();}

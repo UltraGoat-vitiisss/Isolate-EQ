@@ -1,5 +1,8 @@
 # Changelog / Historique
 
+## Unreleased / À venir
+- Fix manual profile selection regression caused by mutable selector item identity during live FR/EN bindings / Correction de la sélection manuelle des profils après le changement de langue instantané.
+
 ## 0.4.0-beta.4
 - Live FR/EN switching on Save without restarting the application or audio engine / Changement de langue immédiat à l’enregistrement, sans redémarrage de l’application ni du moteur audio.
 - FPS example: 500 Hz +2 dB and 8 kHz +1 dB; all other band values unchanged. Preamp -7.5 dB to leave small theoretical headroom for overlapping filters. Existing named profiles not migrated or overwritten.

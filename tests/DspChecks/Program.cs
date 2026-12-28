@@ -122,6 +122,36 @@ try
     Reject(()=>store.Save(new[]{apex,EqProfile.Create("APEX COMPETITIVE","other",flat)}),"duplicate profile name rejected");
     Check(store.Load().Count==2,"failed validation preserves library");
 }finally{Directory.Delete(storeDir,true);}
+// WPF selector item identity must not change as bindings subscribe/unsubscribe.
+var manualChoice=new ProfileChoice(null);
+var namedChoice=new ProfileChoice(EqProfile.Create("Test profile","r5apex",flat));
+var selectedChoices=new HashSet<ProfileChoice>{manualChoice,namedChoice};
+int manualHash=manualChoice.GetHashCode(),namedHash=namedChoice.GetHashCode();
+int labelEvents=0;
+System.ComponentModel.PropertyChangedEventHandler labelChanged=(_,e)=>{if(e.PropertyName=="Label")labelEvents++;};
+string previousLanguage=L.Language;
+try
+{
+    manualChoice.PropertyChanged+=labelChanged;
+    namedChoice.PropertyChanged+=labelChanged;
+    Check(manualChoice.GetHashCode()==manualHash&&namedChoice.GetHashCode()==namedHash
+        &&selectedChoices.Contains(manualChoice)&&selectedChoices.Contains(namedChoice),"profile selector identity stable after binding subscription");
+    L.Language="fr";manualChoice.RefreshLanguage();
+    Check(manualChoice.Label=="Réglages manuels","manual option translates to French");
+    L.Language="en";manualChoice.RefreshLanguage();
+    Check(manualChoice.Label=="Manual settings"&&labelEvents==2&&namedChoice.Label=="Test profile  ·  r5apex.exe","manual option translates without replacing selected item");
+    manualChoice.PropertyChanged-=labelChanged;
+    namedChoice.PropertyChanged-=labelChanged;
+    Check(selectedChoices.Contains(manualChoice)&&selectedChoices.Contains(namedChoice)
+        &&manualChoice.GetHashCode()==manualHash&&namedChoice.GetHashCode()==namedHash,"profile selector identity stable after binding removal");
+    Check(!manualChoice.Equals(new ProfileChoice(null))&&!namedChoice.Equals(new ProfileChoice(namedChoice.Profile)),"profile selector items retain distinct reference identity");
+}
+finally
+{
+    manualChoice.PropertyChanged-=labelChanged;
+    namedChoice.PropertyChanged-=labelChanged;
+    L.Language=previousLanguage;
+}
 Console.WriteLine("All profile checks passed.");
 var prefsPath=Path.Combine(Path.GetTempPath(),"isolate-prefs-"+Guid.NewGuid().ToString("N"),"settings.json");
 try
