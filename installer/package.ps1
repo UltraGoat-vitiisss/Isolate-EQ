@@ -40,5 +40,3 @@ try {
 } finally { Pop-Location }
 Get-FileHash dist/IsolateEQ-Setup-0.4.0-beta.4-x64.exe -Algorithm SHA256 | Format-List | Out-File dist/SHA256.txt
 
-
-v
