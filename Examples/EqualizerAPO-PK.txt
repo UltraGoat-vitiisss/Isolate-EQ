@@ -1,0 +1,4 @@
+# Exemple de réglage, pas un profil Apex testé
+Preamp: -6 dB
+Filter 1: ON PK Fc 250 Hz Gain -2.5 dB Q 1.4
+Filter 2: ON PK Fc 3000 Hz Gain 3.5 dB Q 1.4

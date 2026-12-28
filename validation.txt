@@ -1,0 +1,82 @@
+﻿=== Build Release ===
+  Determining projects to restore...
+  Restored ./src/IsolateEQ/IsolateEQ.csproj (in 328 ms).
+  1 of 2 projects are up-to-date for restore.
+  IsolateEQ -> ./src/IsolateEQ/bin/Release/net10.0-windows/IsolateEQ.dll
+  DspChecks -> ./tests/DspChecks/bin/Release/net10.0/DspChecks.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:09.56
+
+=== Automated tests ===
+PASS: neutral EQ
+PASS: 3 kHz gain +6 dB (6.000)
+PASS: stereo isolation
+PASS: out-of-band response
+PASS: bypass ignores preamp and EQ
+PASS: hard-clip guard and counter
+PASS: live transition
+PASS: finite impulse at 44100
+PASS: finite impulse at 48000
+PASS: finite impulse at 96000
+PASS: finite impulse at 192000
+PASS: bounded buffer, under/overflow counters
+PASS: response graph vs DSP at 125 Hz (-12.973 vs -12.973 dB)
+PASS: response graph vs DSP at 3000 Hz (-0.224 vs -0.224 dB)
+PASS: response graph vs DSP at 8000 Hz (-5.531 vs -5.531 dB)
+PASS: response graph includes preamp
+PASS: response graph bypass
+REPRODUCED: Source array type cannot be assigned to destination array type.
+PASS: playback adapter stereo float format, offset and silence padding
+PASS: playback adapter underflow counter
+PASS: playback adapter returns whole stereo frames
+PASS: resampled 44.1 to 48 kHz via playback adapter
+PASS: resample stereo separation
+All DSP, response and playback checks passed.
+PASS: native JSON profile exact
+PASS: equalizer APO matching PK exact
+PASS: approximate arbitrary PK conversion
+PASS: GraphicEQ conversion
+PASS: import rejects unsupported commands
+PASS: import rejects unsupported preamp
+PASS: import rejects wrong band count
+PASS: legacy profile migrated non-destructively
+PASS: named profile persistence
+PASS: automatic process matching, case insensitive
+PASS: automatic ambiguity prevents switching
+PASS: unassociated app no matching profile
+PASS: duplicate application rejected
+PASS: duplicate profile name rejected
+PASS: failed validation preserves library
+All profile checks passed.
+PASS: preferences persist language, guide and tray
+PASS: corrupt preferences fall back safely
+PASS: invalid language falls back
+PASS: French localization
+PASS: English localization
+PASS: discovery de-duplicates and excludes known launcher/updater/uninstaller executables
+PASS: discovery prioritizes running game and canonical display name
+PASS: known game playback executable mapping
+PASS: discovery selection compatible with existing profile resolver
+PASS: Steam library parsing including non-default drives
+PASS: Steam manifest folder parsing and traversal rejection
+PASS: installed Valorant candidate path
+PASS: Pack 46 secondary endpoint recognized
+PASS: Windows-numbered secondary endpoint recognized
+PASS: standard and other cables are not ignored
+PASS: FPS preset preserves all previous cuts/boosts and raises 500 Hz / 8 kHz
+PASS: FPS actual response increases at former zero bands including preamp
+PASS: FPS theoretical steady-state peak below 0 dB at 44100 Hz (-0.21 dB)
+PASS: FPS theoretical steady-state peak below 0 dB at 48000 Hz (-0.19 dB)
+PASS: FPS theoretical steady-state peak below 0 dB at 88200 Hz (-0.13 dB)
+PASS: FPS theoretical steady-state peak below 0 dB at 96000 Hz (-0.13 dB)
+PASS: FPS theoretical steady-state peak below 0 dB at 176400 Hz (-0.12 dB)
+PASS: FPS theoretical steady-state peak below 0 dB at 192000 Hz (-0.12 dB)
+
+=== Audio core diff ===
+Dsp.cs only preset data and preamp constant changed; AudioEngine.cs, PlaybackProvider.cs and StereoBuffer.cs byte-identical to beta.3.
+Windows runtime and actual installation not tested. See docs/TESTING.md.
+

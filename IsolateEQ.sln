@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A9401539-C32A-4D86-9335-DC888030ED29}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "IsolateEQ", "src\IsolateEQ\IsolateEQ.csproj", "{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A033F7FD-0F93-48FA-8901-238F08838FA3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DspChecks", "tests\DspChecks\DspChecks.csproj", "{F0DDA308-4102-4534-AAA5-2839FD7DA59C}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F0DDA308-4102-4534-AAA5-2839FD7DA59C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F0DDA308-4102-4534-AAA5-2839FD7DA59C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F0DDA308-4102-4534-AAA5-2839FD7DA59C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F0DDA308-4102-4534-AAA5-2839FD7DA59C}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{5CDE5FFB-3A23-4D54-BFB1-EBC7A731F636} = {A9401539-C32A-4D86-9335-DC888030ED29}
+		{F0DDA308-4102-4534-AAA5-2839FD7DA59C} = {A033F7FD-0F93-48FA-8901-238F08838FA3}
+	EndGlobalSection
+EndGlobal

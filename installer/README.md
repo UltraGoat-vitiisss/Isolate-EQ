@@ -1,0 +1,3 @@
+# Packaging / Création de l'installateur
+
+On Windows 11 x64, install the .NET 10 SDK and NSIS to its standard location. Run `./installer/package.ps1` from the repository root. This publishes a self-contained executable and copies the Microsoft/NAudio license notices before invoking NSIS. The output is `dist/IsolateEQ-Setup-0.4.0-beta.4-x64.exe`. The packaging script obtains the official untouched VB-CABLE Pack 46 archive from VB-Audio if absent and checks its pinned SHA-256. It is an optional unmodified third-party donationware component, not covered by MIT. See docs/VBCABLE-DISTRIBUTION.md. The setup is unsigned. Restore direct sound for routed applications before uninstalling.

@@ -1,0 +1,31 @@
+name: Bug report / Rapport de bug
+description: Help reproduce a problem in Isolate EQ
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps / Étapes
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual and expected behavior / Résultat réel et attendu
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Isolate EQ version / Version
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Windows version, audio devices, sample rates, VB-CABLE version
+  - type: textarea
+    id: logs
+    attributes:
+      label: Optional error log (remove personal paths and identifiers before sharing)
+      description: "%LOCALAPPDATA%/IsolateEQ/last-error.txt"

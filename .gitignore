@@ -1,0 +1,9 @@
+bin/
+obj/
+.vs/
+*.user
+dist/
+Windows-x64/
+delivery/
+*.zip
+*.exe

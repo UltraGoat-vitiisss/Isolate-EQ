@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Core" Version="2.2.1"/>
+    <Compile Include="../../src/IsolateEQ/CableEndpointRules.cs" Link="CableEndpointRules.cs"/>
+    <Compile Include="../../src/IsolateEQ/ApplicationDiscoveryRules.cs" Link="ApplicationDiscoveryRules.cs"/>
+    <Compile Include="../../src/IsolateEQ/Preferences.cs" Link="Preferences.cs"/>
+    <Compile Include="../../src/IsolateEQ/LanguageStrings.cs" Link="LanguageStrings.cs"/>
+    <Compile Include="../../src/IsolateEQ/ProfileLibrary.cs" Link="ProfileLibrary.cs"/>
+    <Compile Include="../../src/IsolateEQ/ProfileImporter.cs" Link="ProfileImporter.cs"/>
+    <Compile Include="../../src/IsolateEQ/PlaybackProvider.cs" Link="PlaybackProvider.cs"/>
+    <Compile Include="../../src/IsolateEQ/Dsp.cs" Link="Dsp.cs"/>
+    <Compile Include="../../src/IsolateEQ/ResponseMath.cs" Link="ResponseMath.cs"/>
+    <Compile Include="../../src/IsolateEQ/StereoBuffer.cs" Link="StereoBuffer.cs"/>
+  </ItemGroup>
+</Project>
