@@ -140,6 +140,9 @@ public static partial class L
         "T135"=>Bi("Bypass · réponse neutre","Bypass · flat response"),
         "T136"=>Bi("Applications détectées","Detected applications"),
         "T137"=>Bi("Actualiser","Refresh"),
+        "T138"=>Bi("Paramètres","Settings"),
+        "T139"=>Bi("Restaurer le son direct","Restore direct sound"),
+        "T140"=>Bi("Guide de configuration","Setup guide"),
         _=>key
     };
 }

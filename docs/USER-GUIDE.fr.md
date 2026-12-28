@@ -30,4 +30,4 @@ Profil auto : le moteur détecte les sessions actives sur le câble et choisit l
 Les compteurs repartent à zéro au redémarrage du moteur. L'interface ne mesure pas la latence de bout en bout.
 
 ## Paramètres et zone de notification
-Langue FR/EN (au prochain lancement), réduction dans le tray optionnelle pour le bouton réduire, démarrage Windows optionnel (moteur arrêté). La croix masque dans la zone de notification, le moteur continue. Double-clic sur l'icône pour revenir, clic droit → Quitter pour fermer. Conserve un volume d'écoute modéré.
+Langue FR/EN (appliquée dès Enregistrer, sans arrêter le son), réduction dans le tray optionnelle pour le bouton réduire, démarrage Windows optionnel (moteur arrêté). La croix masque dans la zone de notification, le moteur continue. Double-clic sur l'icône pour revenir, clic droit → Quitter pour fermer. Conserve un volume d'écoute modéré.

@@ -1,9 +1,11 @@
+using System.Windows.Data;
 using System.Windows.Markup;
 
 namespace IsolateEQ;
 
-[MarkupExtensionReturnType(typeof(string))]
+[MarkupExtensionReturnType(typeof(object))]
 public sealed class TrExtension(string key):MarkupExtension
 {
-    public override object ProvideValue(IServiceProvider serviceProvider)=>L.Get(key);
+    public override object ProvideValue(IServiceProvider serviceProvider)=>
+        new Binding($"[{key}]"){Source=L.Text,Mode=BindingMode.OneWay}.ProvideValue(serviceProvider);
 }

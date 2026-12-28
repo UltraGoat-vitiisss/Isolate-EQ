@@ -135,6 +135,21 @@ try
     Check(Preferences.Load(prefsPath)==Preferences.Default(),"invalid language falls back");
     L.Language="fr";Check(L.Get("T004")=="Démarrer"&&L.Bi("oui","yes")=="oui","French localization");
     L.Language="en";Check(L.Get("T004")=="Start"&&L.Bi("oui","yes")=="yes","English localization");
+    int translationUpdates=0;
+    System.ComponentModel.PropertyChangedEventHandler handler=(_,e)=>{if(e.PropertyName=="Item[]")translationUpdates++;};
+    L.Text.PropertyChanged+=handler;
+    try
+    {
+        var status=new LocalizedText("Moteur actif","Engine running");
+        L.Language="fr";
+        Check(L.Text["T138"]=="Paramètres"&&status.ToString()=="Moteur actif","live localization French");
+        L.Language="en";
+        Check(L.Text["T138"]=="Settings"&&status.ToString()=="Engine running","live localization English");
+        L.Language="en";
+        Check(translationUpdates==2,"language change notifies bindings once per actual change");
+    }
+    finally{L.Text.PropertyChanged-=handler;}
+
 }finally{Directory.Delete(Path.GetDirectoryName(prefsPath)!,true);}
 
 // App discovery: real game identities, duplicate names and Steam custom locations.

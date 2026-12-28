@@ -34,15 +34,28 @@ public partial class MainWindow : Window
 
     private EqProfile? selectedProfile;
     private bool switchingProfile,profileModal,scanBusy,libraryBlocked;
-    private sealed record ProfileChoice(EqProfile? Profile){public override string ToString()=>Profile?.ToString()??L.Bi("Réglages manuels","Manual settings");}
+    public sealed record ProfileChoice(EqProfile? Profile) : System.ComponentModel.INotifyPropertyChanged
+    {
+        public string Label=>Profile?.ToString()??L.Get("T065");
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public void RefreshLanguage()=>PropertyChanged?.Invoke(this,new(nameof(Label)));
+        public override string ToString()=>Label;
+    }
+    private LocalizedText routeText=new("Prêt à configurer le routage.","Ready to configure routing.");
+    private LocalizedText autoText=new("Sélection manuelle","Manual selection");
+    private void SetRouteNotice(string fr,string en){routeText=new(fr,en);RouteNotice.Text=routeText.ToString();}
+    private void SetAutoStatus(string fr,string en){autoText=new(fr,en);AutoStatus.Text=autoText.ToString();}
+    private void SetManualStatus()
+    {
+        if(selectedProfile==null)SetAutoStatus("Sélection manuelle","Manual selection");
+        else if(selectedProfile.ProcessName.Length==0)SetAutoStatus("Profil manuel","Manual profile");
+        else SetAutoStatus($"Associé à {selectedProfile.ProcessName}.exe",$"Assigned to {selectedProfile.ProcessName}.exe");
+    }
 
 
     public MainWindow()
     {
         InitializeComponent();
-        SettingsButton.Content=L.Bi("Paramètres","Settings");
-        RestoreButton.Content=L.Bi("Restaurer le son direct","Restore direct sound");
-        GuideButton.Content=L.Bi("Guide de configuration","Setup guide");
         InitTray();
         BuildBands();
         LatencyBox.SelectedIndex = 0;
@@ -117,10 +130,35 @@ public partial class MainWindow : Window
         {
             if(dialog.ShowDialog()!=true||dialog.Result==null)return;
             preferences=dialog.Result;
-            Notify(preferences.Language!=L.Language?L.Bi("Redémarre Isolate EQ pour changer de langue.","Restart Isolate EQ to change language."):L.Bi("Paramètres enregistrés.","Settings saved."));
+            if(preferences.Language!=L.Language)ApplyLanguage(preferences.Language);
+            Notify(L.Bi("Paramètres enregistrés.","Settings saved."));
         }
         finally{profileModal=false;}
     }
+    private void ApplyLanguage(string language)
+    {
+        // Only presentation changes: no device refresh, profile reload or DSP update.
+        L.Language=language;
+        EngineState.Text=L.Get(engine!=null?"T003":"T002");
+        RunLabel.Text=L.Get(engine!=null?"T005":"T004");
+        EqEnabled.Content=EqEnabled.IsChecked==true?L.Get("T022"):"Bypass";
+        RouteNotice.Text=routeText.ToString();
+        AutoStatus.Text=autoText.ToString();
+        foreach(var choice in ProfileBox.Items.OfType<ProfileChoice>())
+            if(choice.Profile==null)choice.RefreshLanguage();
+        for(int i=0;i<bands.Length;i++)
+            bands[i].ToolTip=BandTooltip(EqSettings.Frequencies[i]);
+        if(trayIcon?.ContextMenuStrip is { } menu)
+        {
+            menu.Items[0].Text=L.Bi("Ouvrir Isolate EQ","Open Isolate EQ");
+            menu.Items[1].Text=L.Bi("Mélangeur Windows","Open Windows mixer");
+            menu.Items[2].Text=L.Bi("Quitter","Exit");
+        }
+        Graph.InvalidateVisual();
+        if(engine!=null)UpdateStats();
+        else CapturedValue.Text=L.Get("T049");
+    }
+    private static string BandTooltip(int freq)=>L.Bi($"{freq:N0} Hz · double-clic pour réinitialiser",$"{freq:N0} Hz · double-click to reset");
     private void GuideClick(object sender,RoutedEventArgs e)=>ShowGuide();
     private void ShowGuide()
     {
@@ -153,7 +191,7 @@ public partial class MainWindow : Window
             var value = new TextBlock { Text="0",FontSize=12,FontWeight=FontWeights.SemiBold,Foreground=Brush("Accent"),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Top };
             bandValues[i]=value;
             column.Children.Add(value);
-            var slider = new Slider {Style=(Style)FindResource("Fader"),Margin=new Thickness(0,4,0,4),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,ToolTip=L.Bi($"{freq:N0} Hz · double-clic pour réinitialiser",$"{freq:N0} Hz · double-click to reset")};
+            var slider = new Slider {Style=(Style)FindResource("Fader"),Margin=new Thickness(0,4,0,4),HorizontalAlignment=HorizontalAlignment.Center,VerticalAlignment=VerticalAlignment.Stretch,ToolTip=BandTooltip(freq)};
             AutomationProperties.SetName(slider,$"Gain {freq} Hz");
             slider.ValueChanged += (_,_) => { bandValues[k].Text=Signed(slider.Value); UpdateEq(); };
             slider.MouseDoubleClick += (_,e) => { if(e.ChangedButton==MouseButton.Left){slider.Value=0;e.Handled=true;} };
@@ -181,8 +219,8 @@ public partial class MainWindow : Window
         }
         if(!switchingProfile && selectedProfile!=null)
         {
-            if(IsDirty())AutoStatus.Text=L.Bi("Modifications non sauvegardées.","Unsaved changes.");
-            else if(AutoProfile.IsChecked!=true)AutoStatus.Text=selectedProfile.ProcessName.Length==0?L.Bi("Profil manuel","Manual profile"):L.Bi($"Associé à {selectedProfile.ProcessName}.exe",$"Assigned to {selectedProfile.ProcessName}.exe");
+            if(IsDirty())SetAutoStatus("Modifications non sauvegardées.","Unsaved changes.");
+            else if(AutoProfile.IsChecked!=true)SetManualStatus();
         }
     }
     private void EqToggle(object sender,RoutedEventArgs e)=>UpdateEq();
@@ -221,12 +259,12 @@ public partial class MainWindow : Window
             Select(OutputBox,oldOut??result.DefaultId);
             if(result.Input.Count==0)
             {
-                RouteNotice.Text=L.Bi("VB-CABLE non détecté. Installe le pilote puis actualise.","VB-CABLE not detected. Install the driver, then refresh.");
+                SetRouteNotice("VB-CABLE non détecté. Installe le pilote puis actualise.","VB-CABLE not detected. Install the driver, then refresh.");
                 Notify(L.Bi("Entrée virtuelle indisponible.","Virtual input unavailable."),true);
             }
             else
             {
-                RouteNotice.Text=L.Bi("Vérifie que CABLE Input est réservé à l’application cible.","Make sure CABLE Input is reserved for the target application.");
+                SetRouteNotice("Vérifie que CABLE Input est réservé à l’application cible.","Make sure CABLE Input is reserved for the target application.");
                 Notify(L.Bi("Périphériques prêts.","Devices ready."));
             }
         }
@@ -298,7 +336,7 @@ public partial class MainWindow : Window
             EngineState.Text=L.Bi("Moteur actif","Engine running"); StatusDot.Fill=Brush("Accent");
             RunLabel.Text=L.Bi("Arrêter","Stop");RunIcon.Data=Geometry.Parse("M 0 0 H 10 V 10 H 0 Z");
             UpdateEq();UpdateStats();
-            RouteNotice.Text=L.Bi("Câble traité. Les autres applications restent sur leur propre sortie.","Cable processing active. Other apps remain on their own outputs.");
+            SetRouteNotice("Câble traité. Les autres applications restent sur leur propre sortie.","Cable processing active. Other apps remain on their own outputs.");
             Notify(L.Bi("Traitement audio démarré.","Audio processing started."));
             _=AutoScan();
         }
@@ -314,13 +352,14 @@ public partial class MainWindow : Window
         RunLabel.Text=L.Bi("Démarrer","Start");RunIcon.Data=Geometry.Parse("M 0 0 L 9 5.5 L 0 11 Z");
         InputMeter.Value=0; MeterText.Text="−∞ dBFS";
         RateValue.Text=QueueValue.Text=MissingValue.Text=DroppedValue.Text=ClippedValue.Text="—";
+        MissingValue.ToolTip=DroppedValue.ToolTip=ClippedValue.ToolTip=null;
         ClippedValue.Foreground=Brush("Text");DroppedValue.Foreground=Brush("Text");
         CapturedValue.Text=L.Bi("WASAPI · Stéréo","WASAPI · Stereo");
-        if(AutoProfile.IsChecked==true)AutoStatus.Text=L.Bi("Auto : moteur arrêté.","Auto: engine stopped.");
+        if(AutoProfile.IsChecked==true)SetAutoStatus("Auto : moteur arrêté.","Auto: engine stopped.");
         if(!closing)UpdateEq();
         if(notify)
         {
-            RouteNotice.Text=L.Bi("La cible reste routée vers le câble. Remets sa sortie sur Par défaut pour retrouver le son direct.","The target remains routed to the cable. Set its output to Default to restore direct sound.");
+            SetRouteNotice("La cible reste routée vers le câble. Remets sa sortie sur Par défaut pour retrouver le son direct.","The target remains routed to the cable. Set its output to Default to restore direct sound.");
             Notify(L.Bi("Traitement audio arrêté.","Audio processing stopped."));
         }
     }
@@ -356,7 +395,7 @@ public partial class MainWindow : Window
         catch(Exception ex)
         {
             libraryBlocked=true; RebuildProfiles(null);
-            AutoStatus.Text=L.Bi("Bibliothèque inaccessible ; fichier conservé.","Profile library unavailable; file preserved.");
+            SetAutoStatus("Bibliothèque inaccessible ; fichier conservé.","Profile library unavailable; file preserved.");
             ErrorLog.Write("Chargement de profils",ex);
             AutoStatus.ToolTip=ex.Message;
         }
@@ -379,7 +418,7 @@ public partial class MainWindow : Window
             ProfileBox.SelectedItem=choice; selectedProfile=choice.Profile;
             EditProfileButton.IsEnabled=DeleteProfileButton.IsEnabled=selectedProfile!=null;
             if(selectedProfile!=null)SetValues(selectedProfile.Gains,selectedProfile.Preamp,selectedProfile.Enabled);
-            if(AutoProfile.IsChecked!=true)AutoStatus.Text=selectedProfile==null?L.Bi("Sélection manuelle","Manual selection"):selectedProfile.ProcessName.Length==0?L.Bi("Profil manuel","Manual profile"):L.Bi($"Associé à {selectedProfile.ProcessName}.exe",$"Assigned to {selectedProfile.ProcessName}.exe");
+            if(AutoProfile.IsChecked!=true)SetManualStatus();
         }
         finally{switchingProfile=false;}
     }
@@ -397,7 +436,7 @@ public partial class MainWindow : Window
         selectedProfile=choice.Profile;
         EditProfileButton.IsEnabled=DeleteProfileButton.IsEnabled=selectedProfile!=null;
         if(selectedProfile!=null){SetValues(selectedProfile.Gains,selectedProfile.Preamp,selectedProfile.Enabled);Notify(L.Bi($"Profil « {selectedProfile.Name} » chargé.",$"Profile “{selectedProfile.Name}” loaded."));}
-        AutoStatus.Text=selectedProfile==null?L.Bi("Sélection manuelle","Manual selection"):selectedProfile.ProcessName.Length==0?L.Bi("Profil manuel","Manual profile"):L.Bi($"Associé à {selectedProfile.ProcessName}.exe",$"Assigned to {selectedProfile.ProcessName}.exe");
+        SetManualStatus();
     }
     private bool SaveLibrary(IEnumerable<EqProfile> next,Guid? selected)
     {
@@ -467,24 +506,25 @@ public partial class MainWindow : Window
     private void AutoProfileChanged(object sender,RoutedEventArgs e)
     {
         if(!ready)return;
-        AutoStatus.Text=AutoProfile.IsChecked==true?L.Bi("Recherche d’une application sur le câble…","Looking for an application on the cable…"):L.Bi("Sélection manuelle","Manual selection");
+        if(AutoProfile.IsChecked==true)SetAutoStatus("Recherche d’une application sur le câble…","Looking for an application on the cable…");
+        else SetAutoStatus("Sélection manuelle","Manual selection");
         if(AutoProfile.IsChecked==true)_=AutoScan();
     }
     private async Task AutoScan()
     {
         if(closing||profileModal||scanBusy||AutoProfile.IsChecked!=true)return;
         if(engine is not {} activeEngine||InputBox.SelectedItem is not Endpoint input)
-        {AutoStatus.Text=L.Bi("Auto : démarre le moteur.","Auto: start the engine.");return;}
-        if(IsDirty()){AutoStatus.Text=L.Bi("Auto en pause : sauvegarde les modifications.","Auto paused: save changes.");return;}
-        if(!profiles.Any(p=>p.ProcessName.Length>0)){AutoStatus.Text=L.Bi("Auto : associe un profil à une application.","Auto: associate a profile with an application.");return;}
+        {SetAutoStatus("Auto : démarre le moteur.","Auto: start the engine.");return;}
+        if(IsDirty()){SetAutoStatus("Auto en pause : sauvegarde les modifications.","Auto paused: save changes.");return;}
+        if(!profiles.Any(p=>p.ProcessName.Length>0)){SetAutoStatus("Auto : associe un profil à une application.","Auto: associate a profile with an application.");return;}
         scanBusy=true;
         try
         {
             var result=await Task.Run(()=>ApplicationSessions.Scan(input.Id));
             if(closing||profileModal||AutoProfile.IsChecked!=true||!ReferenceEquals(engine,activeEngine)||IsDirty())return;
-            if(result.Problem!=null){AutoStatus.Text=result.Problem;return;}
-            if(result.Processes.Length==0){AutoStatus.Text=L.Bi("Auto : aucune application active sur le câble.","Auto: no active application on the cable.");return;}
-            if(result.Processes.Length>1){AutoStatus.Text=L.Bi("Auto en pause : plusieurs applications sur le câble ; profil conservé.","Auto paused: multiple apps on the cable; current profile kept.");return;}
+            if(result.Problem is {} problem){SetAutoStatus(problem.Fr,problem.En);return;}
+            if(result.Processes.Length==0){SetAutoStatus("Auto : aucune application active sur le câble.","Auto: no active application on the cable.");return;}
+            if(result.Processes.Length>1){SetAutoStatus("Auto en pause : plusieurs applications sur le câble ; profil conservé.","Auto paused: multiple apps on the cable; current profile kept.");return;}
             var match=ProfileLibrary.Resolve(profiles,result.Processes);
             if(match==null)
             {
@@ -493,14 +533,14 @@ public partial class MainWindow : Window
                     RebuildProfiles(null);SetValues(new float[13],0,false);
                     Notify(L.Bi($"Aucun profil pour {result.Processes[0]}.exe : EQ en bypass.",$"No profile for {result.Processes[0]}.exe: EQ bypassed."));
                 }
-                AutoStatus.Text=L.Bi($"Auto : {result.Processes[0]}.exe · bypass (aucun profil)",$"Auto: {result.Processes[0]}.exe · bypass (no profile)");return;
+                SetAutoStatus($"Auto : {result.Processes[0]}.exe · bypass (aucun profil)",$"Auto: {result.Processes[0]}.exe · bypass (no profile)");return;
             }
             if(match.Id!=selectedProfile?.Id){RebuildProfiles(match.Id);Notify(L.Bi($"Profil « {match.Name} » activé automatiquement.",$"Profile “{match.Name}” activated automatically."));}
-            AutoStatus.Text=L.Bi($"Auto : {result.Processes[0]}.exe → {match.Name}",$"Auto: {result.Processes[0]}.exe → {match.Name}");
+            SetAutoStatus($"Auto : {result.Processes[0]}.exe → {match.Name}",$"Auto: {result.Processes[0]}.exe → {match.Name}");
         }
         catch(Exception ex)
         {
-            if(!closing&&AutoProfile.IsChecked==true){AutoStatus.Text=L.Bi("Auto indisponible : ","Auto unavailable: ")+ex.Message;AutoStatus.ToolTip=ex.Message;}
+            if(!closing&&AutoProfile.IsChecked==true){SetAutoStatus("Auto indisponible : "+ex.Message,"Auto unavailable: "+ex.Message);AutoStatus.ToolTip=ex.Message;}
         }
         finally{scanBusy=false;}
     }

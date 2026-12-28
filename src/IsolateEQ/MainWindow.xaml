@@ -26,7 +26,7 @@
      <TextBlock Text="{local:Tr T001}" Style="{StaticResource MutedText}" FontSize="12" Margin="0,2,0,0"/>
     </StackPanel>
    </StackPanel>
-   <Button x:Name="SettingsButton" Grid.Column="1" Content="Settings" Click="SettingsClick" Margin="0,0,12,0" VerticalAlignment="Center"/>
+   <Button x:Name="SettingsButton" Grid.Column="1" Content="{local:Tr T138}" Click="SettingsClick" Margin="0,0,12,0" VerticalAlignment="Center"/>
    <Border Grid.Column="2" Background="{StaticResource Surface}" BorderBrush="{StaticResource Border}" BorderThickness="1" CornerRadius="20" Padding="13,8" VerticalAlignment="Center" Margin="0,0,12,0">
     <StackPanel Orientation="Horizontal">
      <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource Muted}" VerticalAlignment="Center" Margin="0,0,8,0"/>
@@ -65,8 +65,8 @@
       <TextBlock Text="{local:Tr T015}" FontSize="14" FontWeight="SemiBold"/>
       <TextBlock Text="{local:Tr T016}" TextWrapping="Wrap" Style="{StaticResource MutedText}" FontSize="12" LineHeight="19" Margin="0,8,0,12"/>
       <Button Content="{local:Tr T017}" Click="MixerClick"/>
-      <Button x:Name="RestoreButton" Content="Restore direct sound" Click="RestoreClick" Margin="0,8,0,0"/>
-      <Button x:Name="GuideButton" Content="Setup guide" Click="GuideClick" Margin="0,8,0,0"/>
+      <Button x:Name="RestoreButton" Content="{local:Tr T139}" Click="RestoreClick" Margin="0,8,0,0"/>
+      <Button x:Name="GuideButton" Content="{local:Tr T140}" Click="GuideClick" Margin="0,8,0,0"/>
       <Border Background="{StaticResource Border}" Height="1" Margin="0,22,0,17"/>
       <TextBlock Text="{local:Tr T018}" Style="{StaticResource SmallLabel}"/>
       <Grid Margin="0,9,0,0">
@@ -106,7 +106,11 @@
        <StackPanel Grid.Row="1" Margin="0,0,0,13">
         <Grid>
          <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-         <ComboBox x:Name="ProfileBox" AutomationProperties.Name="{local:Tr T024}" SelectionChanged="ProfileSelectionChanged" ToolTip="{local:Tr T025}" MinHeight="34"/>
+         <ComboBox x:Name="ProfileBox" AutomationProperties.Name="{local:Tr T024}" SelectionChanged="ProfileSelectionChanged" ToolTip="{local:Tr T025}" MinHeight="34">
+          <ComboBox.ItemTemplate>
+           <DataTemplate><TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Label}"/></DataTemplate>
+          </ComboBox.ItemTemplate>
+         </ComboBox>
          <Button Grid.Column="1" Content="{local:Tr T026}" Click="NewProfileClick" Margin="7,0,0,0" Padding="10,6"/>
          <Button Grid.Column="2" Content="{local:Tr T027}" Click="ImportProfileClick" Margin="5,0,0,0" Padding="10,6"/>
          <Button Grid.Column="3" x:Name="EditProfileButton" Content="{local:Tr T028}" Click="EditProfileClick" Margin="5,0,0,0" Padding="10,6"/>

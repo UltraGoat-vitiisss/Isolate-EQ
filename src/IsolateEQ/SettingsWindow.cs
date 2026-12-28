@@ -21,7 +21,7 @@ internal sealed class SettingsWindow : Window
         var panel=new StackPanel{Margin=new Thickness(24)};
         Content=panel;
         panel.Children.Add(new TextBlock{Text=Title,FontSize=22,FontWeight=FontWeights.SemiBold});
-        panel.Children.Add(new TextBlock{Text=L.Bi("Langue (au prochain lancement)","Language (next launch)"),Margin=new Thickness(0,20,0,8)});
+        panel.Children.Add(new TextBlock{Text=L.Bi("Langue (appliquée à l’enregistrement)","Language (applied on save)"),Margin=new Thickness(0,20,0,8)});
         language.Items.Add("Français");language.Items.Add("English");language.SelectedIndex=prefs.Language=="fr"?0:1;panel.Children.Add(language);
         tray.Content=L.Bi("Réduire dans la zone de notification","Minimize to system tray");tray.IsChecked=prefs.MinimizeToTray;tray.Style=(Style)FindResource("Switch");tray.Margin=new Thickness(0,20,0,10);panel.Children.Add(tray);
         startup.Content=L.Bi("Lancer avec Windows (moteur arrêté)","Start with Windows (engine stopped)");startup.Style=(Style)FindResource("Switch");startup.IsChecked=StartupRegistration.IsEnabled();startup.Margin=new Thickness(0,0,0,10);panel.Children.Add(startup);

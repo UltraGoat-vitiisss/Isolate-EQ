@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
 
@@ -30,6 +31,30 @@ public sealed record Preferences(string Language,bool GuideSeen,bool MinimizeToT
 
 public static partial class L
 {
-    public static string Language {get;set;}=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fr"?"fr":"en";
+    private static string language=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fr"?"fr":"en";
+    public static TranslationSource Text {get;}=new();
+    public static string Language
+    {
+        get=>language;
+        set
+        {
+            if(language==value)return;
+            language=value;
+            Text.Refresh();
+        }
+    }
     public static string Bi(string fr,string en)=>Language=="fr"?fr:en;
+}
+
+// WPF binds to this indexer; a language change refreshes existing text bindings.
+public sealed class TranslationSource : INotifyPropertyChanged
+{
+    public string this[string key]=>L.Get(key);
+    public event PropertyChangedEventHandler? PropertyChanged;
+    internal void Refresh()=>PropertyChanged?.Invoke(this,new PropertyChangedEventArgs("Item[]"));
+}
+
+internal readonly record struct LocalizedText(string Fr,string En)
+{
+    public override string ToString()=>L.Bi(Fr,En);
 }
